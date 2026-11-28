@@ -1,30 +1,49 @@
 #include <stdio.h>
 #include "AudioFile.h"
 
+#include "raylib.h"
+
+#define RAYGUI_IMPLEMENTATION
+#include "raygui.h"
+
 const int height = 40;
 const int width = 40;
 
-#define COLOR_CUBE "\u29A0"
-
-
 int main()
 {
-  for (int i = 0; i < width; i++)
-  {
-    
-    for (int j = 0; j < height; j++)
-    {
-      if (1)
-      {
-        printf("%c", (char)254u);
-      }
-      
-    }
-    printf("\n");
-  }
-  
 
   Audio* pAudio = NULL;
   DecodeAudio(pAudio, "../assets/Example.wav");
+
+  InitWindow(400, 200, "raygui - controls test suite");
+  SetTargetFPS(60);
+
+  bool showMessageBox = false;
+
+  while (!WindowShouldClose())
+  {
+    // Draw
+    //----------------------------------------------------------------------------------
+    BeginDrawing();
+    ClearBackground(GetColor(GuiGetStyle(DEFAULT, BACKGROUND_COLOR)));
+
+    if (GuiButton((Rectangle) { 24, 24, 120, 30 }, "#191#Show Message")) showMessageBox = true;
+
+    if (showMessageBox)
+    {
+      int btnActive = -1;
+      GuiMessageBox((Rectangle) { 85, 70, 250, 100 },
+        "#191#Message Box", "Hi! This is a message!", "Nice;Cool", & btnActive);
+
+      if (btnActive >= 0) showMessageBox = false;
+    }
+
+    EndDrawing();
+  }
+
+  CloseWindow();
+  
+
+  
   return 0;
 }
