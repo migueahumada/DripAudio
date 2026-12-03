@@ -1,13 +1,7 @@
 #ifndef AUDIOFILE_H
 #define AUDIOFILE_H
-#include <stdint.h>
 
-typedef uint8_t uint8;
-typedef uint16_t uint16;
-typedef uint32_t uint32;
-
-#define TRUE 1
-#define FALSE 0
+#include "Prerequisites.h"
 
 typedef struct RIFF_CHUNK
 {
@@ -44,6 +38,7 @@ typedef struct WAVE_HEADER
 
 typedef struct Audio
 {
+
   uint32 m_sampleRate;
   uint16 m_numChannels;
   uint16 m_bitsPerSample;
@@ -56,7 +51,7 @@ Audio* CreateAudio(const uint32 sampleRate,
                    const uint16 bitsPerSample,
                    const uint32 dataSize);
 int DecodeAudio(Audio* audio, const char* filePath);
-int DestroyAudio(Audio* audio);
+void DestroyAudio(Audio* audio);
 
 
 #endif

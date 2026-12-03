@@ -7,9 +7,16 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 
 set(README_FILE README.md)
 
-set(HEADERS inc/AudioFile.h)
+set(HEADERS inc/Vector.h
+			inc/Prerequisites.h
+			inc/Application.h
+			inc/Scene.h
+			inc/AudioFile.h)
 
-set(SOURCES src/AudioFile.c
+set(SOURCES src/Application.c
+			src/Vector.c
+			src/AudioFile.c
+			src/Scene.c
 			src/main.c)
 
 add_executable(${PROJECT_NAME} ${SOURCES} ${HEADERS} ${README_FILE})

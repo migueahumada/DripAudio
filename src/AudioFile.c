@@ -2,6 +2,8 @@
 #include <stdlib.h>
 #include "AudioFile.h"
 
+
+
 Audio* CreateAudio(uint32 sampleRate,
                    uint16 numChannels,
                    uint16 bitsPerSample,
@@ -18,7 +20,7 @@ Audio* CreateAudio(uint32 sampleRate,
   pAudio->m_numChannels = numChannels;
   pAudio->m_bitsPerSample = bitsPerSample;
   pAudio->m_data = (uint8*)calloc(1,dataSize);
-
+  
   return pAudio;
 
 }
@@ -41,25 +43,27 @@ int DecodeAudio(Audio* audio,const char* filePath)
 
   uint32 audioDataSize = wavHeader.dataSubchunk.chunkSize;
 
-  audio = CreateAudio(wavHeader.fmtSubchunk.sampleRate,
+  Audio* pAudio = CreateAudio(wavHeader.fmtSubchunk.sampleRate,
                       wavHeader.fmtSubchunk.numChannels,
                       wavHeader.fmtSubchunk.bitsPerSample,
                       audioDataSize);
-  if (audio == NULL)
+  if (pAudio == NULL)
   {
     fclose(pFile);
-    DestroyAudio(audio);
+    DestroyAudio(pAudio);
     return FALSE;
   }
 
-  fread((void*)audio->m_data, audioDataSize,1,pFile);
+  fread((void*)pAudio->m_data, audioDataSize,1,pFile);
 
   fclose(pFile);
+
+  audio = pAudio;
 
   return TRUE;
 }
 
-int DestroyAudio(Audio* audio)
+void  DestroyAudio(Audio* audio)
 {
   if (audio)
   {
