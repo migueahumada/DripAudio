@@ -23,6 +23,8 @@ add_executable(${PROJECT_NAME} ${SOURCES} ${HEADERS} ${README_FILE})
 
 target_include_directories(${PROJECT_NAME} PUBLIC inc)
 
+add_subdirectory(testing)
+
 if(WIN32)
   target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_SOURCE_DIR}/libs/raylib-6.0_win64_msvc16/include)
   
