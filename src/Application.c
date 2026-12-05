@@ -3,7 +3,7 @@
 #define RAYGUI_IMPLEMENTATION
 #include "raygui.h"
 #include <inttypes.h>
-
+#include <assert.h>
 
 int InitApplication(DA_Application* application,
                     const uint32 width,
@@ -14,6 +14,7 @@ int InitApplication(DA_Application* application,
   application->height = height;
   application->title = title;
   application->fps = 60;
+  ///application->audios = NULL;
 
   InitWindow(application->width,
     application->height,
@@ -25,10 +26,19 @@ int InitApplication(DA_Application* application,
   {
     return FALSE;
   }
+  
+  application->audios = CreateVector(MAX_AUDIO_FILES_SIZE, sizeof(Audio));
+  assert(application->audios && "Couldn't initialize app audios");
 
-  
-  int error = DecodeAudio(&application->scene->audio, "../assets/Example.wav");
-  
+  AddToVector(application->audios,0, DecodeAudio("../assets/Example.wav"));
+  AddToVector(application->audios, 1, DecodeAudio("../assets/Example.wav"));
+
+  for (int i = 0; i < MAX_AUDIO_FILES_SIZE; i++)
+  {
+    Audio pAudio;
+    GetFromVector(application->audios, i, (Byte*)&pAudio);
+    printf("%d, ",(int)pAudio.m_sampleRate);
+  }
 
   return TRUE;
 }
@@ -42,8 +52,8 @@ void RunApplication(DA_Application* application)
     BeginDrawing();
     ClearBackground(GetColor(GuiGetStyle(DEFAULT, BACKGROUND_COLOR)));
 
-    //DrawRectangle(30,30,200,400, GRAY);
 
+    //DrawRectangle(30,30,200,400, GRAY);
 
     Vector2 p1= {120,163};
     Vector2 p2 = { 556,345 };
@@ -65,6 +75,7 @@ void ShutdownApplication(DA_Application* application)
 {
   CloseWindow();
   DestroyScene(application->scene);
+  DestroyVector(application->audios);
   free(application);
 }
 

@@ -1,11 +1,5 @@
-
 #include "Application.h" 
-#include <stdio.h>
 #include "Vector.h"
-
-
-
-
 
 int main()
 {
@@ -23,9 +17,6 @@ int main()
   RunApplication(pApplication);
 
   ShutdownApplication(pApplication);
- 
-  
-
   
   return 0;
 }

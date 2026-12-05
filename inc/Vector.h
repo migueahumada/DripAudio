@@ -2,23 +2,60 @@
 #define VECTOR_H
 #include "Prerequisites.h"
 
+/**
+* A basic copy of a dynamic array based on std::Vector from C++
+* Every element needs to be casted to Byte(unsgined char*)
+*/
+
+
+/**
+* Struct that handles a vector, which is a fixed sized array
+* with the possibility to resize it.
+*/
 typedef struct Vector
 {
-  unsigned char* data;
+  Byte* data;
   size_t length;
   size_t dataTypeSize;
 }Vector;
 
-int IsElementEmpty(const unsigned char* element, size_t elementSize);
+/**
+* Check if there's no element in the array list
+*/
+int IsElementEmpty(const Byte* element,
+                   const size_t elementSize);
 
-void InitVector(Vector* vector, const int length, const int dataTypeSize);
+/**
+* Creates a vector that belongs to the first argument pass by reference
+*/
+Vector* CreateVector(const int length, const int dataTypeSize);
+/**
+* Adds one element to the vector at some index
+* Returns the index if SUCCESS, or -1 if FAILED
+*/
+int AddToVector(const Vector* vector, 
+                const int index, 
+                const Byte* pElement);
 
-int AddToVector(const Vector* vector, const int index, const unsigned char* pElement);
+/**
+* Gets an element from the vector. Needs to be casted to Byte*(unsigned char*)
+* Returns the index if SUCCESS, or -1 if FAILED
+*/
+int GetFromVector(const Vector* vector, 
+                  int index, 
+                  Byte* pItem);
 
-int GetFromVector(const Vector* vector, const int index, unsigned char* pItem);
 
+
+/**
+* Destroys the Vector and frees all of its elements
+*/
 void DestroyVector(Vector* vector);
 
-void ResizeVector(Vector* vector, const size_t newSize);
+/**
+* Resizes the Vector
+*/
+void ResizeVector(Vector* vector, 
+                  const size_t newSize);
 
 #endif //VECTOR_H

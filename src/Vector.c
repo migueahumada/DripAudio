@@ -1,8 +1,8 @@
 #include "Vector.h"
-#include <stdio.h>
+#include "stdio.h"
 #include <string.h>
 
-int IsElementEmpty(const unsigned char* element, size_t elementSize)
+int IsElementEmpty(const Byte* element, const size_t elementSize)
 {
   for (size_t i = 0; i < elementSize; i++)
   {
@@ -15,32 +15,43 @@ int IsElementEmpty(const unsigned char* element, size_t elementSize)
   return TRUE;
 }
 
-void InitVector(Vector* vector, const int length, const int dataTypeSize)
+Vector* CreateVector(const int length, const int dataTypeSize)
 {
-  if (vector == NULL) { puts("VECTOR IS NULL"); exit(-1); };
   if (length <= 0) { puts("LENGTH IS LESS OR EQUAL TO ZERO"); exit(-1); };
   if (dataTypeSize <= 0) { puts("DATA TYPE IS LESS OR EQUAL TO ZEROs"); exit(-1); };
 
-  vector->data = (unsigned char*)calloc(length, dataTypeSize);
-  if (vector->data == NULL)
+  Vector* pVector = (Vector*)calloc(1, sizeof(Vector));
+  if (pVector == NULL)
   {
     exit(-1);
   }
 
-  vector->dataTypeSize = dataTypeSize;
-  vector->length = length;
+  pVector->data = (Byte*)calloc(length, dataTypeSize);
+  if (pVector->data == NULL)
+  {
+    free(pVector);
+    exit(-1);
+  }
+
+  pVector->dataTypeSize = dataTypeSize;
+  pVector->length = length;
+
+  return pVector;
 }
 
 
-int AddToVector(const Vector* vector, const int index, const unsigned char* pElement)
+int AddToVector(const Vector* vector, const int index, const Byte* pElement)
 {
   if (vector == NULL) { puts("VECTOR IS NULL"); exit(-1); };
   if (pElement == NULL) { puts("NEW ELEMENT IS NULL"); exit(-1); };
   if (index <0 || index >= vector->length) { puts("INDEX IS NOT VALID FOR LENGTH"); exit(-1); };
 
-  if (IsElementEmpty(&vector->data[index * vector->dataTypeSize], vector->dataTypeSize))
+  if (IsElementEmpty(vector->data + (index * vector->dataTypeSize), 
+                     vector->dataTypeSize))
   {
-    memcpy(&vector->data[index * vector->dataTypeSize], pElement, vector->dataTypeSize);
+    memcpy(&vector->data[index * vector->dataTypeSize], 
+           pElement, 
+           vector->dataTypeSize);
     return index;
   }
   else
@@ -50,22 +61,30 @@ int AddToVector(const Vector* vector, const int index, const unsigned char* pEle
   }
 };
 
-int GetFromVector(const Vector* vector, const int index, unsigned char* pItem)
+int GetFromVector(const Vector* vector, int index, Byte* pItem)
 {
   if (vector == NULL) { puts("VECTOR IS NULL"); exit(-1); };
   if (pItem == NULL) { puts("NEW ELEMENT IS NULL"); exit(-1); };
 
-  memcpy(pItem, &vector->data[index * vector->dataTypeSize], sizeof(vector->dataTypeSize));
+  memcpy(pItem, 
+          &vector->data[index * vector->dataTypeSize], 
+         sizeof(vector->dataTypeSize));
 
   return index;
 }
 
+
+
 void DestroyVector(Vector* vector)
 {
-  free(vector->data);
   vector->dataTypeSize = 0;
   vector->length = 0;
+
+  free(vector->data);
   vector->data = NULL;
+  free(vector);
+  vector = NULL;
+  
 }
 
 void ResizeVector(Vector* vector, const size_t newSize)
@@ -73,14 +92,17 @@ void ResizeVector(Vector* vector, const size_t newSize)
   if (vector == NULL) { puts("VECTOR IS NULL"); exit(-1); };
   if (vector->data == NULL) { puts("VECTOR IS NULL"); exit(-1); };
 
-  unsigned char* pNewBlock = (unsigned char*)realloc(vector->data, newSize * vector->dataTypeSize);
+  Byte* pNewBlock = (Byte*)realloc(vector->data, 
+                                   newSize * vector->dataTypeSize);
 
   if (pNewBlock == NULL)
   {
     exit(-1);
   }
 
-  memset(pNewBlock + (vector->length * vector->dataTypeSize),0, (newSize * vector->dataTypeSize)-(vector->length * vector->dataTypeSize));
+  memset(pNewBlock + (vector->length * vector->dataTypeSize),
+         0, 
+         (newSize * vector->dataTypeSize)-(vector->length * vector->dataTypeSize));
 
   vector->data = pNewBlock;
   vector->length = newSize;

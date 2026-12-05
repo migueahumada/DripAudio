@@ -3,6 +3,9 @@
 
 #include "AudioFile.h"
 #include "Scene.h"
+#include "Vector.h"
+
+#define MAX_AUDIO_FILES_SIZE 8
 
 typedef struct DA_Application
 {
@@ -11,6 +14,7 @@ typedef struct DA_Application
   const char* title;
   uint16 fps;
   DA_Scene* scene;
+  Vector* audios;
 }DA_Application;
 
 int InitApplication(DA_Application* application,

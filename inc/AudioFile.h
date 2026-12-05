@@ -45,12 +45,7 @@ typedef struct Audio
   uint8* m_data;
 }Audio;
 
-
-Audio* CreateAudio(const uint32 sampleRate, 
-                   const uint16 numChannels, 
-                   const uint16 bitsPerSample,
-                   const uint32 dataSize);
-int DecodeAudio(Audio* audio, const char* filePath);
+Audio* DecodeAudio(const char* filePath);
 void DestroyAudio(Audio* audio);
 
 

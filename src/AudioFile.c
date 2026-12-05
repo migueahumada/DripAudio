@@ -4,35 +4,15 @@
 
 
 
-Audio* CreateAudio(uint32 sampleRate,
-                   uint16 numChannels,
-                   uint16 bitsPerSample,
-                   uint32 dataSize)
-{
-  Audio* pAudio = (Audio*)calloc(1,sizeof(Audio));
-  if (pAudio == NULL)
-  {
-    free(pAudio);
-    return NULL;
-  }
 
-  pAudio->m_sampleRate = sampleRate;
-  pAudio->m_numChannels = numChannels;
-  pAudio->m_bitsPerSample = bitsPerSample;
-  pAudio->m_data = (uint8*)calloc(1,dataSize);
-  
-  return pAudio;
-
-}
-
-int DecodeAudio(Audio* audio,const char* filePath)
+Audio* DecodeAudio(const char* filePath)
 {
   FILE* pFile = fopen(filePath, "rb");
   
   if (pFile == NULL)
   {
     fclose(pFile);
-    return FALSE;
+    return NULL;
   }
 
   WAVE_HEADER wavHeader;
@@ -43,24 +23,30 @@ int DecodeAudio(Audio* audio,const char* filePath)
 
   uint32 audioDataSize = wavHeader.dataSubchunk.chunkSize;
 
-  Audio* pAudio = CreateAudio(wavHeader.fmtSubchunk.sampleRate,
-                      wavHeader.fmtSubchunk.numChannels,
-                      wavHeader.fmtSubchunk.bitsPerSample,
-                      audioDataSize);
+  Audio* pAudio = (Audio*)calloc(1, sizeof(Audio));
+  if (pAudio == NULL)
+  {
+    free(pAudio);
+    return NULL;
+  }
+
+  pAudio->m_sampleRate = wavHeader.fmtSubchunk.sampleRate;
+  pAudio->m_numChannels = wavHeader.fmtSubchunk.numChannels;
+  pAudio->m_bitsPerSample = wavHeader.fmtSubchunk.bitsPerSample;
+  pAudio->m_data = (uint8*)calloc(1, wavHeader.dataSubchunk.chunkSize);
+
   if (pAudio == NULL)
   {
     fclose(pFile);
     DestroyAudio(pAudio);
-    return FALSE;
+    return NULL;
   }
 
   fread((void*)pAudio->m_data, audioDataSize,1,pFile);
 
   fclose(pFile);
 
-  audio = pAudio;
-
-  return TRUE;
+  return pAudio;
 }
 
 void  DestroyAudio(Audio* audio)
